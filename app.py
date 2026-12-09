@@ -665,33 +665,15 @@ def apply_custom_css() -> None:
             background: linear-gradient(120deg, #0B2A4A 0%, #12355B 55%, #0E7C86 100%);
             border: 1px solid rgba(18,53,91,.18);
             border-radius: 22px;
-            padding: 30px 34px;
+            padding: 22px 28px;
             box-shadow: 0 16px 38px rgba(18,53,91,.20);
             margin-bottom: 20px;
         }
         .hero h1 {
             color: #FFFFFF !important;
-            font-size: 2.85rem;
+            font-size: 2.35rem;
             line-height: 1.05;
-            margin: 0 0 10px 0;
-        }
-        .hero p {
-            font-size: 1.05rem;
-            color: #D9F3EE !important;
             margin: 0;
-            max-width: 900px;
-        }
-        .badge-row { margin-top: 18px; }
-        .badge {
-            display: inline-block;
-            background: rgba(255,255,255,.14);
-            border: 1px solid rgba(255,255,255,.28);
-            color: #FFFFFF;
-            border-radius: 999px;
-            padding: 6px 12px;
-            margin: 0 7px 7px 0;
-            font-size: .88rem;
-            font-weight: 650;
         }
         .glass-card {
             background: #FFFFFF;
@@ -816,7 +798,6 @@ def main() -> None:
 
     with st.sidebar:
         st.header("🩺 Diabetes Predictor")
-        st.write("Machine Learning based diabetes risk prediction system.")
         st.divider()
         st.subheader("📊 Model Accuracy")
         for _, row in metrics.iterrows():
@@ -825,33 +806,13 @@ def main() -> None:
         st.subheader("🗄️ Data Storage")
         st.write(f"Active storage: **{storage_label}**")
         st.write(f"Saved patient records: **{len(records_df)}**")
-        if storage_label == "Supabase cloud database":
-            st.success("Permanent cloud storage is active.")
-        else:
-            st.info(
-                "Local SQLite storage is active. On your computer, records remain saved. "
-                "For permanent storage on Streamlit Cloud, connect Supabase using README.md."
-            )
         if storage_warning:
             st.warning(storage_warning)
         st.divider()
         st.caption("Educational project only — not medical advice.")
 
     st.markdown(
-        """
-        <div class="hero">
-            <h1>🩺 Diabetes Predictor</h1>
-            <p>Select any one of the three Machine Learning models, enter patient details,
-            check diabetes risk, save the record and download an attractive PDF report.</p>
-            <div class="badge-row">
-                <span class="badge">3 ML Models</span>
-                <span class="badge">Patient Records</span>
-                <span class="badge">Delete Records</span>
-                <span class="badge">PDF Report</span>
-                <span class="badge">Model Comparison</span>
-            </div>
-        </div>
-        """,
+        '<div class="hero"><h1>🩺 Diabetes Predictor</h1></div>',
         unsafe_allow_html=True,
     )
 
@@ -862,8 +823,8 @@ def main() -> None:
     metric_col4.metric("Best Accuracy", f"{best_model_row['Accuracy'] * 100:.1f}%", str(best_model_row["Model"]))
     metric_col5.metric("Saved Records", len(records_df))
 
-    predict_tab, records_tab, comparison_tab, about_tab = st.tabs(
-        ["🔍 Predict Diabetes", "🗄️ Patient Records", "📊 Model Comparison", "ℹ️ About Project"]
+    predict_tab, records_tab, comparison_tab, dataset_tab = st.tabs(
+        ["🔍 Predict Diabetes", "🗄️ Patient Records", "📊 Model Comparison", "📊 Dataset"]
     )
 
     # ---------------------------------------------------------------- Predict
@@ -879,12 +840,6 @@ def main() -> None:
             format_func=lambda name: f"{name} — Accuracy {accuracy_by_model[name] * 100:.1f}%",
         )
 
-        model_descriptions = {
-            "Logistic Regression": "Simple and fast model. It calculates diabetes probability using a mathematical formula.",
-            "Random Forest": "Uses many decision trees and majority voting. It gives the best accuracy in this project.",
-            "SVM": "Support Vector Machine. It separates diabetic and non-diabetic patients using a boundary.",
-        }
-        st.info(model_descriptions[selected_model])
 
         selected_metrics = metrics.loc[metrics["Model"] == selected_model].iloc[0]
         st.markdown("#### Selected Model Performance")
@@ -988,7 +943,6 @@ def main() -> None:
             result_col2.metric("Risk Level", risk)
             result_col3.metric("Model Used", str(last_record["model_name"]))
             st.progress(probability, text="Diabetes Probability")
-            st.info("Suggestion: " + suggestion_for(probability))
 
             if st.session_state.get("last_save_message"):
                 st.success(st.session_state["last_save_message"])
@@ -1020,10 +974,9 @@ def main() -> None:
     # ---------------------------------------------------------------- Records
     with records_tab:
         st.subheader("🗄️ Stored Patient Records")
-        st.write(f"Storage: **{storage_label}** · Total records: **{len(records_df)}**")
 
         if records_df.empty:
-            st.info("No patient record is saved yet. Make a prediction and keep 'Save this patient record' selected.")
+            st.info("No records saved.")
         else:
             likely_diabetic_count = int((records_df["result"] == "LIKELY DIABETIC").sum())
             high_risk_count = int((records_df["risk_level"] == "HIGH").sum())
@@ -1054,7 +1007,6 @@ def main() -> None:
             if result_filter != "All Results":
                 filtered_df = filtered_df[filtered_df["result"] == result_filter]
 
-            st.caption(f"Showing {len(filtered_df)} of {len(records_df)} saved record(s).")
 
             action_col1, action_col2 = st.columns(2)
             with action_col1:
@@ -1091,7 +1043,7 @@ def main() -> None:
 
             st.divider()
             if filtered_df.empty:
-                st.info("No matching patient record found for this search/filter.")
+                st.info("No matching record found.")
             else:
                 header_cols = st.columns([1.55, 1.35, 1.45, 1.45, 1.55, 1.05])
                 headers = ["Patient", "Date & Time", "Medical Data", "Model", "Result", "Action"]
@@ -1144,7 +1096,6 @@ def main() -> None:
                 else:
                     st.success(f"{len(searched_ids)} searched record(s) deleted successfully.")
                     st.rerun()
-            st.caption("Only the records currently shown by search/filter will be deleted.")
 
     # ------------------------------------------------------------- Comparison
     with comparison_tab:
@@ -1159,41 +1110,12 @@ def main() -> None:
         st.bar_chart(accuracy_chart)
 
         st.subheader("⭐ Important Medical Features")
-        st.write("Random Forest feature importance shows which details affect the prediction most.")
         importance_chart = feature_importance.sort_values(ascending=True)
         st.bar_chart(importance_chart)
 
-        st.markdown(
-            """
-            <div class="glass-card">
-                <h3>How the models work</h3>
-                <p><b>Logistic Regression:</b> Calculates probability using a mathematical formula.</p>
-                <p><b>Random Forest:</b> Many decision trees vote together, and the majority answer becomes final.</p>
-                <p><b>SVM:</b> Draws a boundary between diabetic and non-diabetic patient patterns.</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
 
     # ------------------------------------------------------------------ About
-    with about_tab:
-        st.subheader("ℹ️ About This Project")
-        st.markdown(
-            """
-            <div class="glass-card">
-                <h3>Diabetes Predictor</h3>
-                <p>This project predicts diabetes risk from eight medical details using
-                Logistic Regression, Random Forest and SVM models. The user can select
-                any one model, save patient records, delete unwanted records and download
-                a professional PDF report.</p>
-                <p><b>Dataset:</b> Pima Indians Diabetes Dataset (768 patients)</p>
-                <p><b>Features:</b> Pregnancies, Glucose, Blood Pressure, Skin Thickness,
-                Insulin, BMI, Diabetes Pedigree Function and Age</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
+    with dataset_tab:
         st.subheader("📊 Dataset Summary")
         summary_col1, summary_col2, summary_col3, summary_col4 = st.columns(4)
         summary_col1.metric("Total Patients", f"{dataset_stats['total']:,}")
@@ -1206,23 +1128,7 @@ def main() -> None:
             f"Average Age: **{dataset_stats['average_age']:.1f} years**"
         )
 
-        st.subheader("🗄️ Permanent Data Storage")
-        st.write(
-            "When Supabase is connected through Streamlit Secrets, patient records remain "
-            "in the cloud database even if the Streamlit app is restarted or removed. "
-            "Without Supabase, the app uses a local SQLite database. Local storage is "
-            "permanent on your own computer, but Streamlit Community Cloud may reset local "
-            "files when the app is redeployed or restarted."
-        )
-        st.warning(
-            "This is an educational project. Do not enter real sensitive patient information "
-            "in a public demo. The prediction is not a medical diagnosis."
-        )
 
-    st.caption(
-        "Built with Streamlit · Logistic Regression · Random Forest · SVM · scikit-learn | "
-        "Educational project only — not medical advice."
-    )
 
 
 if __name__ == "__main__":
