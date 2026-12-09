@@ -4,18 +4,6 @@ A Machine Learning web application that predicts diabetes risk from patient
 medical details. The user can select any one of three models, save patient
 records, delete unwanted records and download an attractive PDF report.
 
-## Project Team
-
-| Student Name | Roll Number |
-|---|---|
-| Amarjeet Thakur | 24SCSE1430117 |
-| Vaibhav Singh | 24SCSE1430093 |
-| Mohd Shayan | 24SCSE1430273 |
-
-**Project Guide:** Priyanshu Dwivedi  
-**University:** Galgotias University  
-**Course:** BCA (AI-ML)
-
 ## Main Features
 
 - **3 selectable Machine Learning models**
@@ -26,11 +14,13 @@ records, delete unwanted records and download an attractive PDF report.
 - Diabetes probability and LOW / MEDIUM / HIGH risk level
 - Patient records are saved automatically
 - Search and filter saved patient records
-- Delete selected records or delete all records
+- Click the Delete button on any patient record to delete only that record
+- Delete all currently searched/filtered records using the button below the record list
 - Download all records in CSV format
 - Download an attractive PDF report for any patient
 - Model accuracy comparison chart
 - Random Forest feature-importance chart
+- Professional dashboard with accuracy, precision, recall, F1-score, ROC-AUC and dataset statistics
 - Modern, attractive Streamlit interface
 
 ## Dataset
@@ -211,8 +201,8 @@ Permanent cloud storage is active.
 - Saved records appear in the **Patient Records** tab.
 - Records can be searched by patient name.
 - Records can be filtered by model and result.
-- Selected records can be deleted.
-- All records can be deleted after confirmation.
+- Any single record can be deleted by clicking its Delete button.
+- All currently searched/filtered records can be deleted together using the button below the list.
 - All records can be downloaded as CSV.
 - A PDF report can be downloaded for any saved patient.
 
@@ -227,7 +217,6 @@ The downloadable PDF report contains:
 - Risk level and final result
 - Complete patient medical details
 - Health suggestion
-- Project team and guide information
 
 ## Disclaimer
 
